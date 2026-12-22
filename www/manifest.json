@@ -1,0 +1,14 @@
+{
+  "name": "NexaBill",
+  "short_name": "NexaBill",
+  "description": "Mobile shop ERP: POS, UAE VAT, IMEI, job orders, payroll, cloud + LAN sync",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B1220",
+  "theme_color": "#2A3366",
+  "icons": [
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

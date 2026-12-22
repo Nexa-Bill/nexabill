@@ -1,0 +1,6 @@
+{
+  "appId": "com.nexabill.pos",
+  "appName": "NexaBill",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
