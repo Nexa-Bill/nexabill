@@ -1,4 +1,4 @@
-name: Build NexaBill (Windows installer + signed Android APK) and Release 
+name: Build NexaBill (Windows installer + signed Android APK) and Release
 
 on:
   push:
