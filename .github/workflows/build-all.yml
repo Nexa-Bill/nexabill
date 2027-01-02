@@ -1,4 +1,4 @@
-name: Build NexaBill (Windows installer + signed Android APK) and Release 
+name: Build NexaBill (Windows installer + signed Android APK) and Release
 
 on:
   push:
@@ -34,8 +34,11 @@ jobs:
         run: sed -i "s/const APP_VER = '[^']*'/const APP_VER = '${{ needs.version.outputs.ver }}'/" www/index.html
       - name: Inject license secret
         shell: bash
-        env: { LS: '${{ secrets.LICENSE_SECRET }}' }
-        run: if [ -n "$LS" ]; then sed -i "s/__LICENSE_SECRET__/$LS/" www/index.html; else echo "::warning::LICENSE_SECRET not set - using dev secret"; fi
+        env: { LS: '${{ secrets.LICENSE_SECRET }}', FBU: '${{ secrets.FIREBASE_DB_URL }}', FBK: '${{ secrets.FIREBASE_API_KEY }}' }
+        run: |
+          if [ -n "$LS" ]; then sed -i "s/__LICENSE_SECRET__/$LS/" www/index.html; else echo "::warning::LICENSE_SECRET not set - using dev secret"; fi
+          if [ -n "$FBU" ]; then sed -i "s|__FB_URL__|$FBU|" www/index.html; fi
+          if [ -n "$FBK" ]; then sed -i "s|__FB_KEY__|$FBK|" www/index.html; fi
       - run: pip install pyinstaller pywebview pillow
       - run: python -m py_compile desktop_app.py
       - name: Build EXE
@@ -62,8 +65,11 @@ jobs:
       - name: Stamp version into the app
         run: sed -i "s/const APP_VER = '[^']*'/const APP_VER = '${{ needs.version.outputs.ver }}'/" www/index.html
       - name: Inject license secret
-        env: { LS: '${{ secrets.LICENSE_SECRET }}' }
-        run: if [ -n "$LS" ]; then sed -i "s/__LICENSE_SECRET__/$LS/" www/index.html; else echo "::warning::LICENSE_SECRET not set - using dev secret"; fi
+        env: { LS: '${{ secrets.LICENSE_SECRET }}', FBU: '${{ secrets.FIREBASE_DB_URL }}', FBK: '${{ secrets.FIREBASE_API_KEY }}' }
+        run: |
+          if [ -n "$LS" ]; then sed -i "s/__LICENSE_SECRET__/$LS/" www/index.html; else echo "::warning::LICENSE_SECRET not set - using dev secret"; fi
+          if [ -n "$FBU" ]; then sed -i "s|__FB_URL__|$FBU|" www/index.html; fi
+          if [ -n "$FBK" ]; then sed -i "s|__FB_KEY__|$FBK|" www/index.html; fi
       - name: Create Android project
         run: |
           npm install
