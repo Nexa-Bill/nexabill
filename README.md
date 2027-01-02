@@ -37,3 +37,21 @@ Backups: daily + 30-min snapshots, integrity-checked, restore from Settings → 
 ## Countries
 First launch asks the country: **UAE** (VAT 5%, AED, TRN, Arabic/English invoice), **Saudi Arabia** (VAT 15%, SAR, 15-digit VAT No., Arabic/English), **India** (GST 18%, INR, GSTIN, CGST+SGST split, states), **Other**. All are editable in Settings → Country, Tax & Printing.
 Print formats: A4, A5, 80 mm, 58 mm. Invoice themes: Classic, Modern Blue, Minimal, Bold Dark.
+
+## One company = one cloud account (v1.1)
+Sign in with the **same email or mobile number + password on every phone/PC** and all devices share one company, one set of users, one license. Header **↻ Refresh** syncs the device and tells every other device on the account to refresh (they also auto-sync every 15 s).
+
+**One-time Firebase setup (free plan is enough)**
+1. Firebase console → your project → *Authentication → Sign-in method → Email/Password → Enable*.
+2. *Realtime Database → Rules* → paste, then Publish (each company can only read/write its own data):
+```
+{ "rules": { "nexabill": { "$uid": { ".read": "auth.uid === $uid", ".write": "auth.uid === $uid" } } } }
+```
+3. *Project settings → General → Web API Key* — copy it.
+4. Easiest for customers: add GitHub secrets **`FIREBASE_DB_URL`** (e.g. `https://xxxx-default-rtdb.firebaseio.com`) and **`FIREBASE_API_KEY`**; builds then come pre-configured and customers only type email/mobile + password. (Or enter both once in Settings → Sync.)
+
+**Notes**
+- Mobile number login is a username (stored as `<number>@phone.nexabill.app`); there is no SMS OTP. Type it **with country code** every time (e.g. 9715…, 91940…). A forgotten password for a mobile account must be reset by you in the Firebase console; email accounts can use Firebase's reset mail.
+- Data of all customers sits in *your* Firebase project, isolated by the rules above. Tell customers; or let a company use its own Firebase project (Settings → Sync).
+- Local team PINs/roles still work inside the account and sync with it.
+- Support: WhatsApp +91 94000 16333 (header Help button). Change in `VENDOR` / header markup if needed.

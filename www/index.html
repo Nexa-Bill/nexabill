@@ -235,6 +235,10 @@
   .inv.th-classic thead th{background:#f1f5f9}
   .ccard{border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;text-align:left;font-size:13px;font-weight:700}.ccard.on{border-color:#38bdf8;background:rgba(56,189,248,.25)}
   [dir=rtl] .sidebar{right:0;left:auto}[dir=rtl] body{direction:rtl}
+  .co-line{font-size:11px;color:var(--muted);font-weight:700;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-wa{background:#16a34a;color:#fff;border-color:#16a34a;text-decoration:none}.btn-wa:hover{background:#15803d}
+  .spin{display:inline-block;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+  @media (max-width:640px){.lbl{display:none}.co-line{max-width:150px}.topbar-r{gap:5px}}
 </style>
 </head>
 <body>
@@ -274,13 +278,19 @@
   <header class="topbar no-print">
     <div class="topbar-l">
       <button class="menu-btn" onclick="toggleSide(true)">☰</button>
-      <h2 id="pageTitle">Dashboard</h2>
+      <div><h2 id="pageTitle">Dashboard</h2><div class="co-line" id="coName"></div></div>
     </div>
     <div class="topbar-r">
+      <button class="btn btn-p btn-sm" onclick="quickSale()">＋ Sale</button>
+      <button class="btn btn-ok btn-sm" onclick="quickPurchase()">＋ Purchase</button>
+      <button class="btn btn-o btn-sm" id="rfBtn" onclick="doRefresh()" title="Refresh &amp; sync all devices">↻<span class="lbl"> Refresh</span></button>
+      <button class="btn btn-o btn-sm" onclick="openHelp()">❓<span class="lbl"> Help</span></button>
+      <a class="btn btn-wa btn-sm hide-xs" href="https://wa.me/919400016333" target="_blank" rel="noopener">💬 +91 94000 16333</a>
+      <span class="bdg b-warn" id="acctChip" style="cursor:pointer;" onclick="acctChipClick()">☁ Sign in</span>
+      <span class="bdg b-sl" id="verChip" style="cursor:pointer;" title="About" onclick="openAbout()">v</span>
       <span class="bdg b-sl hide-xs" id="syncBdg" style="cursor:pointer;" title="Click to Sync Now" onclick="syncNow(true)">● Local</span>
       <span class="bdg b-blue" id="whoAmI" style="padding:5px 10px;cursor:pointer;" title="Change my PIN" onclick="openChangePin(false)">—</span>
-      <button class="btn btn-o btn-sm" onclick="logout()">🔒 Logout</button>
-      <button class="btn btn-p btn-sm" onclick="openPosWithType('Full Tax Invoice')">+ Sale</button>
+      <button class="btn btn-o btn-sm" onclick="logout()">🔒<span class="lbl"> Logout</span></button>
     </div>
   </header>
 
@@ -541,6 +551,7 @@
 
     <!-- ADMIN, AUDIT & BACKUP -->
     <section class="view" id="v-admin">
+      <div class="card" style="margin-bottom:12px;"><div class="ch"><div><div class="ct">☁️ Cloud Account</div><div class="cs">One account = one company. Sign in with the same email / mobile on any phone or PC and everything stays in sync</div></div></div><div id="acctBox"></div></div>
       <div class="card" style="margin-bottom:12px;">
         <div class="ch"><div><div class="ct">🌍 Country, Tax &amp; Printing</div><div class="cs">Changing the country re-applies tax, currency and labels (app reloads)</div></div><button class="btn btn-p btn-sm" onclick="saveRegional()">Save</button></div>
         <div class="g2" style="gap:8px;">
@@ -619,7 +630,8 @@
           </div>
           <div class="field">
             <label>Firebase Auth Token (Optional, leave blank if rules allow)</label>
-            <input class="inp" id="syAuth" type="password" placeholder="Optional database secret / token">
+            <input class="inp" id="syAuth" type="password" placeholder="Optional database secret / token"></div>
+          <div class="field"><label>Firebase Web API Key (needed for accounts)</label><input class="inp" id="syKey" placeholder="AIza…">
           </div>
           <div class="field">
             <label>Laptop LAN Server URL (Same Wi-Fi — auto on PC)</label>
@@ -688,8 +700,21 @@
   </div>
   <div class="field" style="text-align:left;"><label>Business name</label><input class="inp" id="suName" placeholder="Your shop / company"></div>
   <div class="field" style="text-align:left;margin-top:8px;"><label>Language</label><select class="sel" id="suLang"><option value="en">English</option><option value="ar">العربية (Arabic)</option></select></div>
-  <button class="btn btn-p" style="width:100%;margin-top:12px;padding:10px;" onclick="finishSetup()">Start</button>
-  <button class="btn btn-o" style="width:100%;margin-top:8px;color:#fff;border-color:rgba(255,255,255,.4);" onclick="joinExisting()">I already use NexaBill — join my company via sync</button>
+  <div class="field" style="text-align:left;margin-top:8px;"><label>Account — email or mobile number</label><input class="inp" id="suAcct" placeholder="you@email.com  or  +9715XXXXXXXX" autocomplete="username"></div>
+  <div class="field" style="text-align:left;margin-top:8px;"><label>Password (min 6) — same login works on every device</label><input class="inp" id="suPass" type="password" autocomplete="new-password"></div>
+  <div id="suErr" style="color:#fecaca;font-size:12px;min-height:16px;margin-top:6px;"></div>
+  <button class="btn btn-p" style="width:100%;margin-top:6px;padding:10px;" onclick="finishSetup()">Create account &amp; Start</button>
+  <button class="btn btn-o" style="width:100%;margin-top:8px;color:#fff;border-color:rgba(255,255,255,.4);" onclick="signInExisting()">Already registered? Sign in &amp; load my data</button>
+</div></div>
+<div class="lg" id="gateBox"><div class="lgc" style="max-width:380px;">
+  <img class="brandLogo" src="logo.png" alt="" style="width:64px;height:64px;border-radius:14px;margin-bottom:8px;">
+  <h2>Sign in to your company account</h2><p>Use the same email or mobile number on every phone and PC — all devices then share one set of data</p>
+  <div class="field" style="text-align:left;"><label>Email or mobile number (with country code)</label><input class="inp" id="gId" placeholder="you@email.com  /  9715XXXXXXXX" autocomplete="username"></div>
+  <div class="field" style="text-align:left;margin-top:8px;"><label>Password (min 6)</label><input class="inp" id="gPw" type="password" autocomplete="current-password"></div>
+  <div id="gCloud" style="display:none;text-align:left;margin-top:8px;"><div class="field"><label>Firebase Database URL</label><input class="inp" id="gUrl"></div><div class="field" style="margin-top:8px;"><label>Firebase Web API Key (AIza…)</label><input class="inp" id="gKey"></div></div>
+  <div id="gErr" style="color:#fecaca;font-size:12px;min-height:18px;margin-top:6px;"></div>
+  <div style="display:flex;gap:8px;"><button class="btn btn-p" style="flex:1;padding:10px;" onclick="gateGo('login')">Sign in</button><button class="btn btn-ok" style="flex:1;padding:10px;" onclick="gateGo('register')">Create account</button></div>
+  <button class="btn btn-o" style="width:100%;margin-top:8px;color:#fff;border-color:rgba(255,255,255,.4);" onclick="gateSkip()">Skip — use this device only</button>
 </div></div>
 <div class="banner no-print" id="cloudBanner"><span id="cloudBannerTxt"></span><button class="btn btn-p btn-sm" onclick="cloudExpiredDialog()">Options</button><button class="btn btn-o btn-sm" onclick="this.parentNode.classList.remove('show')">✕</button></div>
 <div class="toast" id="toast"></div>
@@ -744,11 +769,14 @@ const SYNC_COLLS = ['users','contacts','products','docs','jobs','buybacks','purc
 const IS_LAN = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.origin) && location.port==='8080';
 let _syncTimer = null, _syncBusy = false;
 
+const FB_DEFAULT={url:'__FB_URL__',key:'__FB_KEY__'};
+function fbDef(k){ const v=FB_DEFAULT[k]||''; return v.startsWith('__')?'':v; }
 function getSyncCfg(){
   try{
     const c = JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||'{}');
     return {
-      cloudUrl: (c.cloudUrl||'').trim().replace(/\/+$/,''),
+      cloudUrl: (c.cloudUrl||fbDef('url')).trim().replace(/\/+$/,''),
+      cloudKey: (c.cloudKey||fbDef('key')).trim(),
       cloudAuth: (c.cloudAuth||'').trim(),
       lanUrl: (c.lanUrl || (IS_LAN ? location.origin : '')).trim().replace(/\/+$/,''),
       lanToken: (c.lanToken||'').trim()
@@ -837,8 +865,71 @@ function refreshActiveView(){
   else if(active==='reports') renderReports();
   else if(active==='admin') renderAdmin();
 }
+/* ---------- CLOUD ACCOUNT (Firebase Auth, email or mobile) ---------- */
+function acctGet(){ try{ return JSON.parse(localStorage.getItem('nexabill_acct')||'null'); }catch(e){ return null; } }
+function acctSet(a){ try{ if(a) localStorage.setItem('nexabill_acct',JSON.stringify(a)); else localStorage.removeItem('nexabill_acct'); }catch(e){} }
+function loginId(raw){ raw=(raw||'').trim().toLowerCase(); if(raw.includes('@')) return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)?raw:''; const d=raw.replace(/\D/g,''); return d.length>=8&&d.length<=15?d+'@phone.nexabill.app':''; }
+async function acctAuth(mode,raw,pw){
+  const cfg=getSyncCfg(); if(!cfg.cloudUrl||!cfg.cloudKey) return {ok:false,err:'Cloud is not configured — add Firebase URL and Web API key in Settings → Sync'};
+  const em=loginId(raw); if(!em) return {ok:false,err:'Enter a valid email or mobile number'}; if((pw||'').length<6) return {ok:false,err:'Password must be at least 6 characters'};
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(mode==='register'?'signUp':'signInWithPassword')+'?key='+encodeURIComponent(cfg.cloudKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+    const j=await r.json();
+    if(!r.ok){ const m=(j.error&&j.error.message)||''; return {ok:false,err:m.startsWith('EMAIL_EXISTS')?'This account already exists — use “Sign in”':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'Wrong login or password':m.startsWith('WEAK')?'Password is too weak':m.startsWith('OPERATION_NOT_ALLOWED')?'Enable Email/Password in Firebase → Authentication':m.startsWith('TOO_MANY')?'Too many attempts, try later':(m||'Failed')}; }
+    acctSet({id:(raw||'').trim(),email:em,uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000}); return {ok:true};
+  }catch(e){ return {ok:false,err:'No internet connection'}; }
+}
+async function acctToken(){
+  const a=acctGet(); if(!a) return null; if(a.exp-Date.now()>60000) return a;
+  try{ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(getSyncCfg().cloudKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+    const j=await r.json(); if(!r.ok){ if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH/.test(JSON.stringify(j))) _authFail=true; return null; }
+    a.idToken=j.id_token; a.refresh=j.refresh_token; a.exp=Date.now()+(+j.expires_in)*1000; acctSet(a); return a; }catch(e){ return null; }
+}
+async function cloudEndpoint(cfg){ if(!acctGet()) return firebaseEndpoint(cfg); const t=await acctToken(); return t?`${cfg.cloudUrl}/nexabill/${t.uid}/erp.json?auth=${encodeURIComponent(t.idToken)}`:null; }
+async function sigUrl(){ if(!acctGet()) return null; const t=await acctToken(); return t?`${getSyncCfg().cloudUrl}/nexabill/${t.uid}/signal.json?auth=${encodeURIComponent(t.idToken)}`:null; }
+async function pushSignal(){ try{ const u=await sigUrl(); if(!u) return; const v=Date.now(); await fetch(u,{method:'PUT',body:JSON.stringify(v)}); localStorage.setItem('nexabill_sig',String(v)); }catch(e){} }
+async function pollSignal(){ try{ const u=await sigUrl(); if(!u) return; const v=Number(await (await fetch(u,{cache:'no-store'})).json()||0), seen=Number(localStorage.getItem('nexabill_sig')||0);
+  if(v>seen){ localStorage.setItem('nexabill_sig',String(v)); await syncNow(false); toast('🔄 Refreshed from another device'); } }catch(e){} }
+let _sigT=null; function startSignal(){ if(!_sigT&&acctGet()) _sigT=setInterval(pollSignal,15000); }
+async function doRefresh(){
+  const b=document.getElementById('rfBtn'); if(b) b.firstChild.parentNode.classList.add('spin'); _syncBusy=false;
+  await syncNow(true); const a=acctGet(); if(a) await pushSignal(); refreshActiveView(); applyBrand();
+  if(b) b.classList.remove('spin'); toast(a?'Refreshed — every device on '+a.id+' will refresh now':'Refreshed');
+}
+function renderAccount(){
+  const el=document.getElementById('acctBox'); if(!el) return; const a=acctGet();
+  el.innerHTML=a?`<div class="note ok"><strong>Signed in as ${esc(a.id)}</strong> — this device shares one company account with all other devices using this login.</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-p btn-sm" onclick="doRefresh()">Sync all devices now</button><button class="btn btn-d btn-sm" onclick="acctSignOut()">Sign out</button></div>`
+   :`<div class="note warn">Not signed in — this device keeps its own separate data. Create an account (or sign in) with your <strong>email or mobile number</strong> to use one company on every phone and PC.</div>
+     <div class="g2" style="gap:8px;"><div class="field"><label>Email or mobile number</label><input class="inp" id="acId" placeholder="you@email.com / +9715XXXXXXXX" autocomplete="username"></div><div class="field"><label>Password (min 6)</label><input class="inp" id="acPw" type="password" autocomplete="current-password"></div></div>
+     <div id="acErr" style="color:#b91c1c;font-size:12px;min-height:16px;"></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-p btn-sm" onclick="acctGo('register')">Create account</button><button class="btn btn-o btn-sm" onclick="acctGo('login')">Sign in</button></div>`;
+}
+async function acctGo(mode){
+  if(!isAdmin()) return toast('Admin only'); const er=document.getElementById('acErr'); er.textContent='Please wait…';
+  const r=await acctAuth(mode,document.getElementById('acId').value,document.getElementById('acPw').value); if(!r.ok){ er.textContent=r.err; return; }
+  startSignal(); await syncNow(true); await pushSignal(); renderAccount(); toast(mode==='register'?'Account created — data uploaded':'Signed in — data merged');
+}
+function acctSignOut(){ if(!confirm('Sign out of the cloud account on this device? Local data stays here but stops syncing.')) return; acctSet(null); renderAccount(); toast('Signed out'); }
+function showGate(){ const c=getSyncCfg(), need=!c.cloudUrl||!c.cloudKey, g=id=>document.getElementById(id);
+  g('gCloud').style.display=need?'block':'none'; g('gUrl').value=c.cloudUrl||'https://nexabill-app-default-rtdb.firebaseio.com'; g('gKey').value=c.cloudKey||''; g('gErr').textContent=''; g('gateBox').classList.add('show'); }
+function gateSkip(){ try{sessionStorage.setItem('nb_gate_skip','1');}catch(e){} document.getElementById('gateBox').classList.remove('show'); }
+async function gateGo(mode){
+  const g=id=>document.getElementById(id), er=g('gErr'); er.textContent='Please wait…';
+  if(g('gCloud').style.display!=='none') saveSyncCfgObj({...getSyncCfg(),cloudUrl:g('gUrl').value.trim().replace(/\/+$/,''),cloudKey:g('gKey').value.trim()});
+  const r=await acctAuth(mode,g('gId').value,g('gPw').value); if(!r.ok){ er.textContent=r.err; return; }
+  er.textContent='Syncing your data…'; startSignal(); await syncNow(true); await pushSignal(); location.reload();
+}
+function acctChipClick(){ const a=acctGet(); if(a) toast('Signed in as '+a.id+' — sign out in Settings → Cloud Account'); else showGate(); }
+function quickSale(){ if(can('pos')) openPosWithType('Full Tax Invoice'); else toast('Not allowed for your role'); }
+function quickPurchase(){ if(can('purchases')){ go('purchases'); openPurModal(); } else toast('Not allowed for your role'); }
+function openHelp(){ const n=VENDOR.whatsapp;
+  openM('Help & Support',`<div style="text-align:center;"><div style="font-size:38px;">🎧</div><p style="margin:6px 0;">Questions, renewal or a problem? Message us on WhatsApp.</p><div style="font-size:22px;font-weight:800;margin:8px 0;">+91 94000 16333</div><div class="note" style="text-align:left;margin:10px 0 0;">Include your business name and app version <strong>v${APP_VER}</strong> so we can help faster.</div></div>`,
+   `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('Hello, I need help with NexaBill v'+APP_VER+' — '+(db.settings.name||''))}">💬 WhatsApp</a><a class="btn btn-o" href="tel:+${n}">📞 Call</a>`); }
+function openAbout(){ const l=licStatus(), a=acctGet();
+  openM('About '+(db.settings.appName||'NexaBill'),`<div style="text-align:center;"><img class="brandLogo" src="${esc(brandLogo())}" alt="" style="width:64px;height:64px;border-radius:14px;"><h3 style="margin:8px 0 2px;">${esc(db.settings.appName||'NexaBill')}</h3><div class="num">Version ${APP_VER}</div></div>
+   <div class="tw" style="margin-top:10px;"><table><tbody><tr><td>Company</td><td><strong>${esc(db.settings.name||'')}</strong></td></tr><tr><td>Country</td><td>${esc(PROF().n)} • ${esc(PROF().cur)}</td></tr><tr><td>License</td><td>${l.state==='active'?'Active until '+esc(l.exp):l.state==='trial'?'Trial — '+l.days+' day(s) left':'Expired'}</td></tr><tr><td>Cloud account</td><td>${a?esc(a.id):'Not signed in'}</td></tr><tr><td>Support</td><td>+91 94000 16333 (WhatsApp)</td></tr></tbody></table></div>`,
+   `<button class="btn btn-p" onclick="closeM();checkUpdates(true)">Check for updates</button><button class="btn btn-o" onclick="closeM();go('admin')">Settings</button>`); }
 /* ---------- COUNTRY PROFILES, LICENSE, PRINT, LANGUAGE ---------- */
-const VENDOR={name:'NexaBill Support', whatsapp:'', email:''};   // <- put YOUR contact here (used by "Request renewal")
+const VENDOR={name:'NexaBill Support', whatsapp:'919400016333', email:''};   // <- put YOUR contact here (used by "Request renewal")
 const LIC_SECRET='__LICENSE_SECRET__';
 const COUNTRIES={
  AE:{n:'UAE',cur:'AED',loc:'en-AE',tax:'VAT',rate:5,id:'TRN',reg:'Emirate',ar:true,regions:['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'],form:'FTA Form 201'},
@@ -859,12 +950,19 @@ function applyProfile(code){ const c=COUNTRIES[code]||COUNTRIES.AE, st=db.settin
 let _suC='AE';
 function setupPick(c){ _suC=c; document.querySelectorAll('#setupBox .ccard').forEach(b=>b.classList.toggle('on',b.dataset.c===c)); }
 function showSetup(){ document.getElementById('setupBox').classList.add('show'); setupPick('AE'); }
-function finishSetup(){
+async function signInExisting(){
+  const g=id=>document.getElementById(id), er=g('suErr'); er.textContent='Signing in…';
+  const r=await acctAuth('login',g('suAcct').value,g('suPass').value); if(!r.ok){ er.textContent=r.err; return; }
+  db.settings.country='AE'; db.settings.cfgUpd=0; db.settings.trialStart=today(); saveDb('Account sign-in');
+  er.textContent='Loading your data…'; await syncNow(true); startSignal(); g('setupBox').classList.remove('show'); location.reload();
+}
+async function finishSetup(){
+  const g=id=>document.getElementById(id), er=g('suErr'), aid=g('suAcct').value.trim(), apw=g('suPass').value;
+  if(aid||apw){ er.textContent='Creating account…'; const r=await acctAuth('register',aid,apw); if(!r.ok){ er.textContent=r.err; return; } startSignal(); }
   applyProfile(_suC); const n=document.getElementById('suName').value.trim(); if(n) db.settings.name=n;
   db.settings.lang=document.getElementById('suLang').value; db.settings.trialStart=today(); db.settings.cfgUpd=Date.now();
   document.getElementById('setupBox').classList.remove('show'); saveDb('Setup: '+_suC); location.reload();
 }
-function joinExisting(){ db.settings.country='AE'; db.settings.cfgUpd=0; db.settings.trialStart=today(); saveDb('Join existing'); document.getElementById('setupBox').classList.remove('show'); showLogin(); toast('Sign in, then open Settings → Sync to pull your company data'); }
 function saveRegional(){
   if(!isAdmin()) return toast('Admin only'); const g=id=>document.getElementById(id).value, st=db.settings, old=st.country;
   if(g('rgCountry')!==old) applyProfile(g('rgCountry'));
@@ -930,7 +1028,7 @@ function applyBrand(){
   const st=db.settings, nm=st.appName||'NexaBill', logo=st.logo||'logo.png';
   document.title=nm+' — Billing, POS & Service';
   const set=(id,t)=>{const e=document.getElementById(id); if(e) e.textContent=t;};
-  set('sideName',nm); set('lgTitle',nm); set('sideSub','v'+APP_VER+' • '+(st.name||''));
+  set('sideName',nm); set('coName',st.name||''); set('verChip','v'+APP_VER); { const a=acctGet(), c=document.getElementById('acctChip'); if(c){ c.textContent=a?'☁ ✓ '+a.id.slice(0,14):'☁ Sign in'; c.className='bdg '+(a?'b-ok':'b-warn'); } } set('lgTitle',nm); set('sideSub','v'+APP_VER+' • '+(st.name||''));
   document.querySelectorAll('.brandLogo').forEach(i=>{ if(i.id!=='bPrev'||_pendingLogo===undefined) i.src=logo; });
   const b=document.getElementById('bName'); if(b&&document.activeElement!==b) b.value=nm;
   let fav=document.querySelector('link[rel=icon]'); if(!fav){ fav=document.createElement('link'); fav.rel='icon'; document.head.appendChild(fav); } fav.href=logo;
@@ -1027,6 +1125,7 @@ function initAuth(){
   if(!db.settings.country){ if(db.docs.length||db.settings.trn){ applyProfile('AE'); try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}catch(e){} } else { showSetup(); return; } }
   try{ const s=JSON.parse(localStorage.getItem('novastar_sess')||'null'); if(s&&s.exp>Date.now()&&db.users.some(u=>u.id===s.id&&u.active!==false)){ SESS=s.id; ok=true; } }catch(e){}
   if(ok){ applyRole(); } else showLogin();
+  try{ if(!acctGet() && !sessionStorage.getItem('nb_gate_skip')) showGate(); }catch(e){}
 }
 function openChangePin(force){
   openM(force?'Set your new PIN (required)':'Change my PIN',`<div class="field"><label>New PIN (4–8 digits)</label><input class="inp num" id="cpA" type="password" inputmode="numeric" maxlength="8"></div><div class="field" style="margin-top:8px;"><label>Confirm PIN</label><input class="inp num" id="cpB" type="password" inputmode="numeric" maxlength="8"></div>`,`<button class="btn btn-p" onclick="saveMyPin()">Save PIN</button>`);
@@ -1156,8 +1255,8 @@ async function syncNow(manual){
   setSync('● Syncing...','b-warn');
   let cloudOk = false, lanOk = false;
   if(cfg.cloudUrl && !cloudPaused()){
-    const ep = firebaseEndpoint(cfg);
-    cloudOk = await syncWithEndpoint(ep, ep, 'PUT', true);
+    const ep = await cloudEndpoint(cfg);
+    cloudOk = ep ? await syncWithEndpoint(ep, ep, 'PUT', true) : false;
     if(cloudOk){ _cloudFails=0; _authFail=false; document.getElementById('cloudBanner').classList.remove('show'); } else noteCloudFail();
   }
   if(cfg.lanUrl){
@@ -1661,6 +1760,7 @@ function exportVatCsv(){ const f=calcFin(); dl('NOVASTAR_VAT_201.csv',`Metric,AE
 
 /* ---------- ADMIN, AUDIT, PIN & AUTO-UPDATE ---------- */
 function renderAdmin(){
+  renderAccount();
   { const g=id=>document.getElementById(id), st=db.settings; if(g('rgCountry')){ g('rgCountry').value=st.country||'AE'; g('rgRate').value=VR(); g('rgLang').value=st.lang||'en'; g('rgFmt').value=st.printFormat||'a4'; g('rgTheme').value=st.theme||'classic'; } renderLicense(); }
   const s=db.settings;
   document.getElementById('sName').value=s.name; document.getElementById('sTrn').value=s.trn; document.getElementById('sLic').value=s.license;
@@ -1670,6 +1770,7 @@ function renderAdmin(){
   const sc = getSyncCfg();
   if(document.getElementById('syCloud')) document.getElementById('syCloud').value = sc.cloudUrl;
   if(document.getElementById('syAuth')) document.getElementById('syAuth').value = sc.cloudAuth;
+  if(document.getElementById('syKey')) document.getElementById('syKey').value = sc.cloudKey;
   if(document.getElementById('syLan')) document.getElementById('syLan').value = sc.lanUrl;
   if(document.getElementById('syTok')) document.getElementById('syTok').value = sc.lanToken;
   renderUsers(); loadServerBackups();
@@ -1684,6 +1785,7 @@ function saveSyncSettings(){
   saveSyncCfgObj({
     cloudUrl: document.getElementById('syCloud').value.trim().replace(/\/+$/,''),
     cloudAuth: document.getElementById('syAuth').value.trim(),
+    cloudKey: document.getElementById('syKey').value.trim(),
     lanUrl: document.getElementById('syLan').value.trim().replace(/\/+$/,''),
     lanToken: document.getElementById('syTok').value.trim()
   });
@@ -1843,7 +1945,7 @@ function openCamScan(){
 }
 function stopCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
 
-initAuth(); renderDash(); backupReminder(); applyBrand(); initLocale(); licBanner(); setTimeout(()=>checkUpdates(false),5000);
+initAuth(); renderDash(); backupReminder(); applyBrand(); initLocale(); licBanner(); startSignal(); setTimeout(()=>checkUpdates(false),5000);
 if('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
