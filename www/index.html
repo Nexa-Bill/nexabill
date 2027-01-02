@@ -225,8 +225,8 @@
   .stl{display:flex;flex-direction:column;gap:7px}.stl div{display:flex;align-items:center;gap:8px;font-size:12px}.stl span{flex:1}.stl .tk{flex:2;height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden}.stl .tk i{display:block;height:100%;background:var(--primary)}
   .banner{position:fixed;top:0;left:0;right:0;z-index:150;background:#fffbeb;border-bottom:2px solid #f59e0b;color:#78350f;padding:9px 14px;font-size:12.5px;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.banner.show{display:flex}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-  .lg{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#0b1220,#1d4ed8);display:none;align-items:center;justify-content:center;padding:16px}.lg.show{display:flex}
-  .lgc{background:rgba(255,255,255,.08);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:26px;width:100%;max-width:340px;color:#fff;text-align:center}
+  .lg{overflow-y:auto;align-items:flex-start!important;position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#0b1220,#1d4ed8);display:none;align-items:center;justify-content:center;padding:16px}.lg.show{display:flex}
+  .lgc{margin:auto;background:rgba(255,255,255,.08);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:26px;width:100%;max-width:340px;color:#fff;text-align:center}
   .lgc h2{font-size:17px}.lgc p{font-size:12px;opacity:.8;margin-bottom:12px}.lgc .field{text-align:left}.lgc label{color:#e2e8f0}
   .inv.a5{max-width:560px;font-size:12px;padding:14px}
   .inv.th-modern{border-top:6px solid #1d4ed8}.inv.th-modern thead th{background:#1d4ed8;color:#fff}
@@ -259,13 +259,14 @@
     <button class="nav-btn" data-v="docs"><span class="ico">📋</span>Invoices & Returns</button>
     <div class="nav-lbl">Mobile Shop Ops</div>
     <button class="nav-btn" data-v="inventory"><span class="ico">📱</span>Items, IMEI & Zebra</button>
-    <button class="nav-btn" data-v="service"><span class="ico">🔧</span>Job Order / Service</button>
+    <button class="nav-btn" data-v="service"><span class="ico">🔧</span>Service</button>
     <button class="nav-btn" data-v="purchases"><span class="ico">📦</span>Purchases & Vendors</button>
     <div class="nav-lbl">Accounts & Payroll</div>
     <button class="nav-btn" data-v="accounts"><span class="ico">💰</span>Receipts, Cheques & Z</button>
     <button class="nav-btn" data-v="payroll"><span class="ico">👥</span>Payroll & Employees</button>
     <div class="nav-lbl">UAE Tax & Admin</div>
     <button class="nav-btn" data-v="reports"><span class="ico">📊</span>TAX 201 & Reports</button>
+    <button class="nav-btn" id="navAbout" type="button"><span class="ico">ℹ️</span>About &amp; Updates</button>
     <button class="nav-btn" data-v="admin"><span class="ico">⚙️</span>Settings</button>
   </nav>
   <div class="side-foot">
@@ -300,7 +301,7 @@
     <button class="qbtn" onclick="openPosWithType('Quotation')">📝 Quotation</button>
     <button class="qbtn" onclick="openPosWithType('LPO')">📄 LPO</button>
     <button class="qbtn" onclick="go('purchases')">🛒 Purchase</button>
-    <button class="qbtn" onclick="go('service')">🔧 JobOrder</button>
+    <button class="qbtn" onclick="go('service')">🔧 Service</button>
     <button class="qbtn" onclick="openVoucherModal('Receipt')">⬇️ Receipt</button>
     <button class="qbtn" onclick="openVoucherModal('Payment')">⬆️ Payment</button>
     <button class="qbtn" onclick="openImeiF1()">🔍 IMEI Search (F1)</button>
@@ -314,7 +315,7 @@
         <div><h3 id="heroTitle">Welcome</h3><p id="heroSub"></p></div>
         <div class="hero-acts">
           <button class="btn" onclick="openPosWithType('Simplified Tax Invoice')">⚡ New POS Sale</button>
-          <button class="btn" onclick="openJobModal()">🔧 New Job</button>
+          <button class="btn" onclick="openJobModal()">🔧 New Service</button>
           <button class="btn" onclick="openImeiF1()">🔍 IMEI</button>
         </div>
       </div>
@@ -322,7 +323,7 @@
         <div class="kpi"><div class="kpi-l">Net Sales (Incl. VAT)</div><div class="kpi-v num" id="kSales">AED 0.00</div><div class="kpi-n" id="kSalesN">0 bills</div></div>
         <div class="kpi"><div class="kpi-l">Net Profit (After Exp.)</div><div class="kpi-v num" id="kProfit" style="color:var(--ok);">AED 0.00</div><div class="kpi-n" id="kExpN">Expenses: 0</div></div>
         <div class="kpi"><div class="kpi-l">Net VAT Payable</div><div class="kpi-v num" id="kVat">AED 0.00</div><div class="kpi-n" id="kVatN">Out 0 | In 0</div></div>
-        <div class="kpi"><div class="kpi-l">Active Job Orders</div><div class="kpi-v num" id="kJobs">0</div><div class="kpi-n" id="kLowN">0 low stock</div></div>
+        <div class="kpi"><div class="kpi-l">Active Services</div><div class="kpi-v num" id="kJobs">0</div><div class="kpi-n" id="kLowN">0 low stock</div></div>
       </div>
       <div class="g2">
         <div class="card">
@@ -330,7 +331,7 @@
           <div class="bars" id="dashBars"></div>
         </div>
         <div class="card">
-          <div class="ch"><div><div class="ct">Job Orders by Status</div><div class="cs">Live workshop pipeline</div></div><button class="btn btn-o btn-sm" onclick="go('service')">Open</button></div>
+          <div class="ch"><div><div class="ct">Services by Status</div><div class="cs">Live workshop pipeline</div></div><button class="btn btn-o btn-sm" onclick="go('service')">Open</button></div>
           <div class="stl" id="dashJobSt"></div>
         </div>
       </div>
@@ -455,12 +456,12 @@
       <div class="card">
         <div class="ch">
           <div>
-            <div class="ct">Mobile Service &amp; Job Orders</div>
-            <div class="cs">Spare Shop &amp; Cost • Outsourced Service Shop &amp; Cost • Auto Net Profit • WA Alert &amp; Job Slip</div>
+            <div class="ct">Service</div>
+            <div class="cs">Spare Shop &amp; Cost • Outsourced Service Shop &amp; Cost • Auto Net Profit • WhatsApp Updates &amp; Service Slip</div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
             <input class="inp" id="jobQ" placeholder="Search job, customer, IMEI, shop..." style="width:220px;" oninput="renderJobs()">
-            <button class="btn btn-p btn-sm" onclick="openJobModal()">+ New Job Order</button>
+            <button class="btn btn-p btn-sm" onclick="openJobModal()">+ New Service</button>
           </div>
         </div>
         <div class="tw">
@@ -670,7 +671,7 @@
   <button class="active" data-v="dashboard">🏠<span>Home</span></button>
   <button data-v="pos">🧾<span>Bill</span></button>
   <button data-v="inventory">📱<span>IMEI</span></button>
-  <button data-v="service">🔧<span>Jobs</span></button>
+  <button data-v="service">🔧<span>Service</span></button>
   <button data-v="accounts">💰<span>Day/Z</span></button>
 </nav>
 
@@ -702,6 +703,7 @@
   <div class="field" style="text-align:left;margin-top:8px;"><label>Language</label><select class="sel" id="suLang"><option value="en">English</option><option value="ar">العربية (Arabic)</option></select></div>
   <div class="field" style="text-align:left;margin-top:8px;"><label>Account — email or mobile number</label><input class="inp" id="suAcct" placeholder="you@email.com  or  +9715XXXXXXXX" autocomplete="username"></div>
   <div class="field" style="text-align:left;margin-top:8px;"><label>Password (min 6) — same login works on every device</label><input class="inp" id="suPass" type="password" autocomplete="new-password"></div>
+  <div id="suCloud" style="display:none;text-align:left;margin-top:8px;"><div class="field"><label>Firebase Database URL</label><input class="inp" id="suUrl"></div><div class="field" style="margin-top:8px;"><label>Firebase Web API Key (AIza…)</label><input class="inp" id="suKey"></div></div>
   <div id="suErr" style="color:#fecaca;font-size:12px;min-height:16px;margin-top:6px;"></div>
   <button class="btn btn-p" style="width:100%;margin-top:6px;padding:10px;" onclick="finishSetup()">Create account &amp; Start</button>
   <button class="btn btn-o" style="width:100%;margin-top:8px;color:#fff;border-color:rgba(255,255,255,.4);" onclick="signInExisting()">Already registered? Sign in &amp; load my data</button>
@@ -770,7 +772,8 @@ const IS_LAN = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]
 let _syncTimer = null, _syncBusy = false;
 
 const FB_DEFAULT={url:'__FB_URL__',key:'__FB_KEY__'};
-function fbDef(k){ const v=FB_DEFAULT[k]||''; return v.startsWith('__')?'':v; }
+const FB_FALLBACK={url:'https://nexabill-app-default-rtdb.firebaseio.com',key:'AIzaSyDxFUtBtyp2PKTTP7h3biNNIzw3uhFA5uw'};   // used when CI secrets are not set
+function fbDef(k){ const v=FB_DEFAULT[k]||''; return v.startsWith('__')?(FB_FALLBACK[k]||''):v; }
 function getSyncCfg(){
   try{
     const c = JSON.parse(localStorage.getItem(SYNC_CFG_KEY)||'{}');
@@ -875,7 +878,7 @@ async function acctAuth(mode,raw,pw){
   try{
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(mode==='register'?'signUp':'signInWithPassword')+'?key='+encodeURIComponent(cfg.cloudKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
     const j=await r.json();
-    if(!r.ok){ const m=(j.error&&j.error.message)||''; return {ok:false,err:m.startsWith('EMAIL_EXISTS')?'This account already exists — use “Sign in”':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'Wrong login or password':m.startsWith('WEAK')?'Password is too weak':m.startsWith('OPERATION_NOT_ALLOWED')?'Enable Email/Password in Firebase → Authentication':m.startsWith('TOO_MANY')?'Too many attempts, try later':(m||'Failed')}; }
+    if(!r.ok){ const m=(j.error&&j.error.message)||''; return {ok:false,err:m.startsWith('EMAIL_EXISTS')?'This account already exists — use “Sign in”':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'Wrong login or password':m.startsWith('WEAK')?'Password is too weak':m.startsWith('OPERATION_NOT_ALLOWED')?'Enable Email/Password in Firebase → Authentication':m.startsWith('TOO_MANY')?'Too many attempts, try later':/API key not valid|API_KEY_INVALID/i.test(m)?'The Firebase Web API key is wrong — copy it again from Firebase → Project settings':/CONFIGURATION_NOT_FOUND/.test(m)?'Firebase Authentication is not set up — Authentication → Get started → Email/Password → Enable':(m||'Failed')}; }
     acctSet({id:(raw||'').trim(),email:em,uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000}); return {ok:true};
   }catch(e){ return {ok:false,err:'No internet connection'}; }
 }
@@ -919,6 +922,16 @@ async function gateGo(mode){
   er.textContent='Syncing your data…'; startSignal(); await syncNow(true); await pushSignal(); location.reload();
 }
 function acctChipClick(){ const a=acctGet(); if(a) toast('Signed in as '+a.id+' — sign out in Settings → Cloud Account'); else showGate(); }
+function waPhone(raw){ const dial=PROF().dial||''; let d=String(raw||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); else if(d.startsWith('0')) d=dial+d.slice(1); else if(dial&&d.length<=10&&!d.startsWith(dial)) d=dial+d; return d; }
+function waMsg(j){ const st=db.settings, d=j.dev||'your device';
+  const m={'Received':`We have received your *${d}* for service.`,'Diagnosing':`Our technician is checking your *${d}* now.`,'Waiting Parts':`Your *${d}* is waiting for spare parts. We will update you as soon as they arrive.`,'Outsourced':`Your *${d}* has been sent for specialised repair. We will update you soon.`,'Ready':`Good news! Your *${d}* is *READY* for collection.${j.price?' Amount: *'+fmt(j.price)+'*.':''}`,'Delivered':`Thank you! Your *${d}* has been delivered. Please contact us if you need any help.`}[j.status]||`Status of your *${d}*: *${j.status}*.`;
+  return `Hello ${j.cust||''},\n${m}\nService No: *${j.jobNo}*\n— *${st.name||''}*${st.address?'\n'+st.address:''}`; }
+function waService(id){ const j=db.jobs.find(x=>x.id===id); if(!j) return;
+  openM('💬 WhatsApp update — '+j.jobNo,`<div class="note ok" style="margin-bottom:8px;">Opens WhatsApp (the phone app, or WhatsApp Web on a PC) with this message ready to send.</div><div class="field"><label>Customer WhatsApp number</label><input class="inp num" id="waNo" value="${esc(j.phone||'')}" placeholder="${esc(PROF().dial?'+'+PROF().dial+' …':'+country code …')}"></div><div class="field" style="margin-top:8px;"><label>Message</label><textarea class="txt" id="waTx" style="min-height:150px;">${esc(waMsg(j))}</textarea></div>`,
+   `<button class="btn btn-wa" onclick="waSend('${j.id}')">💬 Open WhatsApp</button><button class="btn btn-o" onclick="closeM()">Skip</button>`); }
+function waSend(id){ const j=db.jobs.find(x=>x.id===id), raw=document.getElementById('waNo').value.trim(), n=waPhone(raw); if(!j) return; if(n.length<8) return toast('Enter a valid WhatsApp number');
+  if(raw!==j.phone){ j.phone=raw; j._upd=Date.now(); saveDb('Saved WhatsApp number '+j.jobNo); }
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(document.getElementById('waTx').value),'_blank','noopener'); closeM(); }
 function quickSale(){ if(can('pos')) openPosWithType('Full Tax Invoice'); else toast('Not allowed for your role'); }
 function quickPurchase(){ if(can('purchases')){ go('purchases'); openPurModal(); } else toast('Not allowed for your role'); }
 function openHelp(){ const n=VENDOR.whatsapp;
@@ -932,9 +945,9 @@ function openAbout(){ const l=licStatus(), a=acctGet();
 const VENDOR={name:'NexaBill Support', whatsapp:'919400016333', email:''};   // <- put YOUR contact here (used by "Request renewal")
 const LIC_SECRET='__LICENSE_SECRET__';
 const COUNTRIES={
- AE:{n:'UAE',cur:'AED',loc:'en-AE',tax:'VAT',rate:5,id:'TRN',reg:'Emirate',ar:true,regions:['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'],form:'FTA Form 201'},
- SA:{n:'KSA',cur:'SAR',loc:'en-SA',tax:'VAT',rate:15,id:'VAT No.',reg:'Region',ar:true,regions:['Riyadh','Makkah','Madinah','Eastern Province','Asir','Qassim','Hail','Tabuk','Jazan','Najran','Al Bahah','Al Jouf','Northern Borders'],form:'ZATCA VAT Return'},
- IN:{n:'India',cur:'INR',loc:'en-IN',tax:'GST',rate:18,id:'GSTIN',reg:'State',ar:false,split:true,regions:['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu & Kashmir','Ladakh','Chandigarh','Puducherry','Andaman & Nicobar','Dadra, Nagar Haveli & Daman Diu','Lakshadweep'],form:'GSTR-3B'},
+ AE:{n:'UAE',dial:'971',cur:'AED',loc:'en-AE',tax:'VAT',rate:5,id:'TRN',reg:'Emirate',ar:true,regions:['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'],form:'FTA Form 201'},
+ SA:{n:'KSA',dial:'966',cur:'SAR',loc:'en-SA',tax:'VAT',rate:15,id:'VAT No.',reg:'Region',ar:true,regions:['Riyadh','Makkah','Madinah','Eastern Province','Asir','Qassim','Hail','Tabuk','Jazan','Najran','Al Bahah','Al Jouf','Northern Borders'],form:'ZATCA VAT Return'},
+ IN:{n:'India',dial:'91',cur:'INR',loc:'en-IN',tax:'GST',rate:18,id:'GSTIN',reg:'State',ar:false,split:true,regions:['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi','Jammu & Kashmir','Ladakh','Chandigarh','Puducherry','Andaman & Nicobar','Dadra, Nagar Haveli & Daman Diu','Lakshadweep'],form:'GSTR-3B'},
  OTHER:{n:'Local',cur:'USD',loc:'en-US',tax:'Tax',rate:0,id:'Tax ID',reg:'Region',ar:false,regions:['Main'],form:'Tax Return'}
 };
 function PROF(){ const st=db.settings, b=COUNTRIES[st.country||'AE']||COUNTRIES.AE; return {...b, cur:st.currency||b.cur, tax:st.taxName||b.tax, id:st.taxIdLabel||b.id, reg:st.regionLabel||b.reg}; }
@@ -949,16 +962,19 @@ function applyProfile(code){ const c=COUNTRIES[code]||COUNTRIES.AE, st=db.settin
   Object.assign(st,{country:code,currency:c.cur,vatRate:c.rate,taxName:c.tax,taxIdLabel:c.id,regionLabel:c.reg,cfgUpd:Date.now()}); }
 let _suC='AE';
 function setupPick(c){ _suC=c; document.querySelectorAll('#setupBox .ccard').forEach(b=>b.classList.toggle('on',b.dataset.c===c)); }
-function showSetup(){ document.getElementById('setupBox').classList.add('show'); setupPick('AE'); }
+function showSetup(){ const c=getSyncCfg(), need=!c.cloudUrl||!c.cloudKey; document.getElementById('suCloud').style.display=need?'block':'none';
+  document.getElementById('suUrl').value=c.cloudUrl||'https://nexabill-app-default-rtdb.firebaseio.com'; document.getElementById('suKey').value=c.cloudKey||'';
+  document.getElementById('setupBox').classList.add('show'); setupPick('AE'); }
+function saveSuCloud(){ if(document.getElementById('suCloud').style.display!=='none') saveSyncCfgObj({...getSyncCfg(),cloudUrl:document.getElementById('suUrl').value.trim().replace(/\/+$/,''),cloudKey:document.getElementById('suKey').value.trim()}); }
 async function signInExisting(){
   const g=id=>document.getElementById(id), er=g('suErr'); er.textContent='Signing in…';
-  const r=await acctAuth('login',g('suAcct').value,g('suPass').value); if(!r.ok){ er.textContent=r.err; return; }
+  saveSuCloud(); const r=await acctAuth('login',g('suAcct').value,g('suPass').value); if(!r.ok){ er.textContent=r.err; return; }
   db.settings.country='AE'; db.settings.cfgUpd=0; db.settings.trialStart=today(); saveDb('Account sign-in');
   er.textContent='Loading your data…'; await syncNow(true); startSignal(); g('setupBox').classList.remove('show'); location.reload();
 }
 async function finishSetup(){
   const g=id=>document.getElementById(id), er=g('suErr'), aid=g('suAcct').value.trim(), apw=g('suPass').value;
-  if(aid||apw){ er.textContent='Creating account…'; const r=await acctAuth('register',aid,apw); if(!r.ok){ er.textContent=r.err; return; } startSignal(); }
+  if(aid||apw){ er.textContent='Creating account…'; saveSuCloud(); const r=await acctAuth('register',aid,apw); if(!r.ok){ er.textContent=r.err; return; } startSignal(); }
   applyProfile(_suC); const n=document.getElementById('suName').value.trim(); if(n) db.settings.name=n;
   db.settings.lang=document.getElementById('suLang').value; db.settings.trialStart=today(); db.settings.cfgUpd=Date.now();
   document.getElementById('setupBox').classList.remove('show'); saveDb('Setup: '+_suC); location.reload();
@@ -1004,7 +1020,7 @@ function contactVendor(){ const st=db.settings, m=`Renewal request — ${st.name
 function licBanner(){ const s=licStatus(), b=document.getElementById('cloudBanner'); if(!b||s.state==='active'&&s.days>30) return;
   if(s.state==='expired'||s.days<=14){ document.getElementById('cloudBannerTxt').textContent=s.state==='expired'?'⛔ License expired — open Settings → License to renew.':'⏳ '+(s.state==='trial'?'Trial':'License')+' ends in '+s.days+' day(s).'; b.classList.add('show'); b.querySelector('button').onclick=()=>go('admin'); } }
 /* language & localisation (text-node pass so every screen follows the selected country/language) */
-const AR={'Dashboard':'لوحة التحكم','Sales / Quote / LPO':'المبيعات / عروض الأسعار','Invoices & Returns':'الفواتير والمرتجعات','Items, IMEI & Zebra':'الأصناف و IMEI','Job Order / Service':'أوامر الصيانة','Purchases & Vendors':'المشتريات والموردون','Receipts, Cheques & Z':'السندات والشيكات','Payroll & Employees':'الرواتب والموظفون','TAX 201 & Reports':'الضريبة والتقارير','Settings':'الإعدادات','Core & Sales':'الأساسي والمبيعات','Mobile Shop Ops':'عمليات المحل','Accounts & Payroll':'الحسابات والرواتب','Recent Transactions':'آخر العمليات','Pending Cheques':'الشيكات المعلقة','Grand Total':'الإجمالي','Subtotal':'المجموع الفرعي','Discount':'الخصم','Total Payable':'المبلغ المستحق','Sign In':'دخول','Sign in to continue':'سجّل الدخول للمتابعة','User':'المستخدم','PIN':'الرمز السري','Save':'حفظ','Print':'طباعة','Cancel':'إلغاء','Bill To:':'فاتورة إلى:','Qty':'الكمية','Price':'السعر','Total':'المجموع','Name':'الاسم','Phone':'الهاتف','Edit':'تعديل','Add Member':'إضافة عضو','Branding':'الهوية','My Account':'حسابي','Customer':'العميل','Supplier':'المورد','Sales — Last 7 Days':'المبيعات — آخر 7 أيام','Job Orders by Status':'أوامر الصيانة حسب الحالة','Net Sales (Incl. VAT)':'صافي المبيعات (شامل الضريبة)','Net Profit (After Exp.)':'صافي الربح بعد المصروفات'};
+const AR={'Dashboard':'لوحة التحكم','Sales / Quote / LPO':'المبيعات / عروض الأسعار','Invoices & Returns':'الفواتير والمرتجعات','Items, IMEI & Zebra':'الأصناف و IMEI','Service':'أوامر الصيانة','Purchases & Vendors':'المشتريات والموردون','Receipts, Cheques & Z':'السندات والشيكات','Payroll & Employees':'الرواتب والموظفون','TAX 201 & Reports':'الضريبة والتقارير','Settings':'الإعدادات','Core & Sales':'الأساسي والمبيعات','Mobile Shop Ops':'عمليات المحل','Accounts & Payroll':'الحسابات والرواتب','Recent Transactions':'آخر العمليات','Pending Cheques':'الشيكات المعلقة','Grand Total':'الإجمالي','Subtotal':'المجموع الفرعي','Discount':'الخصم','Total Payable':'المبلغ المستحق','Sign In':'دخول','Sign in to continue':'سجّل الدخول للمتابعة','User':'المستخدم','PIN':'الرمز السري','Save':'حفظ','Print':'طباعة','Cancel':'إلغاء','Bill To:':'فاتورة إلى:','Qty':'الكمية','Price':'السعر','Total':'المجموع','Name':'الاسم','Phone':'الهاتف','Edit':'تعديل','Add Member':'إضافة عضو','Branding':'الهوية','My Account':'حسابي','Customer':'العميل','Supplier':'المورد','Sales — Last 7 Days':'المبيعات — آخر 7 أيام','Services by Status':'أوامر الصيانة حسب الحالة','Net Sales (Incl. VAT)':'صافي المبيعات (شامل الضريبة)','Net Profit (After Exp.)':'صافي الربح بعد المصروفات'};
 function localize(root){
   const c=PROF(), ar=db.settings.lang==='ar', st=db.settings, w=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/SCRIPT|STYLE|TEXTAREA/.test(n.parentNode.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}); const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n=>{ let t=n.nodeValue; if(!t.trim()) return; let o=t;
@@ -1116,7 +1132,7 @@ function startSession(u){
 function logout(){ if(SESS) saveDb('Logout'); SESS=null; try{localStorage.removeItem('novastar_sess');}catch(e){} showLogin(); }
 function applyRole(){
   const u=cur(); document.getElementById('whoAmI').textContent=u?`${u.name} • ${u.role}`:'—';
-  document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.style.display=can(b.dataset.v)?'':'none');
+  document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.style.display=(b.id==='navAbout'||can(b.dataset.v))?'':'none');
   document.querySelectorAll('.nav-lbl').forEach(l=>{ let n=l.nextElementSibling,vis=false; while(n&&!n.classList.contains('nav-lbl')){ if(n.style.display!=='none') vis=true; n=n.nextElementSibling; } l.style.display=vis?'':'none'; });
   const q=document.querySelector('.qbar'); if(q) q.style.display=u&&u.role!=='Technician'?'':'none';
 }
@@ -1293,7 +1309,7 @@ function closeM(){ stopCam(); document.getElementById('mb').classList.remove('op
 function dl(name,content,mime){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:mime})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
 function cp(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('Copied!')); else { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied!'); } }
 
-const TITLES = { dashboard:'Dashboard', pos:'Sales / Quotation / LPO', docs:'Invoices & Returns', inventory:'Items, IMEI & Zebra', service:'Job Order / Service', purchases:'Purchases & Vendors', accounts:'Accounts, Cheques & Z-Report', payroll:'Payroll & Employees', reports:'UAE TAX 201 & Reports', admin:'Admin, Audit & D: Drive Backup' };
+const TITLES = { dashboard:'Dashboard', pos:'Sales / Quotation / LPO', docs:'Invoices & Returns', inventory:'Items, IMEI & Zebra', service:'Service', purchases:'Purchases & Vendors', accounts:'Accounts, Cheques & Z-Report', payroll:'Payroll & Employees', reports:'UAE TAX 201 & Reports', admin:'Admin, Audit & D: Drive Backup' };
 function go(v){
   if(typeof can==='function' && !can(v)){ toast('Not allowed for your role'); return; }
   if(typeof licOk==='function' && !licOk() && v!=='admin'){ toast('License expired — renew in Settings'); v='admin'; }
@@ -1313,7 +1329,7 @@ function go(v){
   if(v==='reports') renderReports();
   if(v==='admin') renderAdmin();
 }
-document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+document.querySelectorAll('.nav-btn, #mnav button').forEach(b=>b.addEventListener('click',()=>{ if(b.id==='navAbout'){ toggleSide(false); openAbout(); } else go(b.dataset.v); }));
 document.addEventListener('keydown', e => { if(e.key==='F1'){ e.preventDefault(); openImeiF1(); } });
 
 /* ---------- DASHBOARD ---------- */
@@ -1328,7 +1344,7 @@ function calcFin(){
   cns.forEach(d=>{ rev-=d.taxable; d.items.forEach(i=>cogs-=(i.cost||0)*i.qty); });
   const exp = db.expenses.reduce((a,e)=>a+Number(e.amt||0),0);
   const billedJobNos = new Set();
-  salesDocs.forEach(d=>d.items.forEach(i=>{ const m=String(i.name||'').match(/JOB-\d+/); if(m) billedJobNos.add(m[0]); }));
+  salesDocs.forEach(d=>d.items.forEach(i=>{ const m=String(i.name||'').match(/(?:JOB|SRV)-\d+/); if(m) billedJobNos.add(m[0]); }));
   const unbilledSvcProfit = (db.jobs||[]).filter(j=>!billedJobNos.has(j.jobNo)).reduce((a,j)=>a+(Number(j.price||0)-Number(j.spareCost||0)-Number(j.serviceCost||0)),0);
   return { grossSales, outVat, inVat, netVat:outVat-inVat, rev, cogs, exp, svcProfit:unbilledSvcProfit, netProfit:rev-cogs-exp+unbilledSvcProfit, count:salesDocs.length };
 }
@@ -1579,7 +1595,7 @@ function renderJobs(){
   }
   const el = document.getElementById('jobBody');
   if(!rows.length){
-    el.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No service jobs yet. Click <strong>+ New Job Order</strong> to add your first repair.</td></tr>`;
+    el.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">No service jobs yet. Click <strong>+ New Service</strong> to add your first repair.</td></tr>`;
     return;
   }
   el.innerHTML = rows.map(j => {
@@ -1622,11 +1638,11 @@ function calcJobPreview(){
 }
 function openJobModal(id){
   const j = id ? db.jobs.find(x=>x.id===id) : null;
-  openM(j ? `Edit Job Order — ${j.jobNo}` : 'New Service / Job Order', `
+  openM(j ? `Edit Service — ${j.jobNo}` : 'New Service', `
     <input type="hidden" id="jmId" value="${esc(j?.id||'')}">
     <div class="g2" style="gap:8px;">
       <div class="field"><label>Customer Name *</label><input class="inp" id="jmC" value="${esc(j?.cust||'')}"></div>
-      <div class="field"><label>Customer Phone</label><input class="inp" id="jmP" value="${esc(j?.phone||'')}" placeholder="+971 5x xxx xxxx"></div>
+      <div class="field"><label>Customer WhatsApp No.</label><input class="inp" id="jmP" value="${esc(j?.phone||'')}" placeholder="+971 5x xxx xxxx"></div>
       <div class="field"><label>Device / Model *</label><input class="inp" id="jmD" value="${esc(j?.dev||'')}" placeholder="e.g. iPhone 14 Pro"></div>
       <div class="field"><label>IMEI / Serial</label><input class="inp num" id="jmI" value="${esc(j?.imei||'')}"></div>
       <div class="field"><label>Service Type</label><select class="sel" id="jmMode"><option ${(j?.mode||'In-House')==='In-House'?'selected':''}>In-House</option><option ${j?.mode==='Outsourced'?'selected':''}>Outsourced</option></select></div>
@@ -1640,11 +1656,11 @@ function openJobModal(id){
     </div>
     <div class="field" style="margin-top:8px;"><label>Problem / Work Notes</label><textarea class="txt" id="jmPr">${esc(j?.prob||'')}</textarea></div>
     <div class="note ok" id="jmPrev" style="margin-top:10px;margin-bottom:0;"></div>
-  `, `<button class="btn btn-p" onclick="saveJob()">${j?'Update Job':'Create Job'}</button>`);
+  `, `<button class="btn btn-p" onclick="saveJob()">${j?'Update Service':'Create Service'}</button>`);
   calcJobPreview();
 }
 function saveJob(){
-  const id = document.getElementById('jmId').value;
+  const id = document.getElementById('jmId').value; let waAsk = null;
   const c = document.getElementById('jmC').value.trim();
   const d = document.getElementById('jmD').value.trim();
   if(!c || !d) return toast('Customer and Device required');
@@ -1665,18 +1681,18 @@ function saveJob(){
   };
   if(id){
     const j = db.jobs.find(x=>x.id===id);
-    if(j){ Object.assign(j, data, {_upd:Date.now()}); saveDb('Updated '+j.jobNo); toast('Updated '+j.jobNo); }
+    if(j){ const prev=j.status; Object.assign(j, data, {_upd:Date.now()}); saveDb('Updated '+j.jobNo); toast('Updated '+j.jobNo); if(prev!==j.status && j.phone) waAsk=j.id; }
   } else {
-    const job = { id:'j-'+Date.now(), jobNo:'JOB-'+(db.settings.nextJob++), date:today(), ...data };
+    const job = { id:'j-'+Date.now(), jobNo:'SRV-'+(db.settings.nextJob++), date:today(), ...data };
     db.jobs.push(job);
-    saveDb('New job '+job.jobNo);
-    toast('Created '+job.jobNo);
+    saveDb('New service '+job.jobNo);
+    toast('Created '+job.jobNo); if(job.phone) waAsk=job.id;
   }
-  closeM(); renderJobs(); renderDash();
+  closeM(); renderJobs(); renderDash(); if(waAsk) setTimeout(()=>waService(waAsk),250);
 }
-function setJobSt(id,st){ const j=db.jobs.find(x=>x.id===id); if(j){ j.status=st; j._upd=Date.now(); saveDb(`${j.jobNo} → ${st}`); toast(`${j.jobNo} → ${st}`); renderDash(); } }
-function waJob(id){ const j=db.jobs.find(x=>x.id===id); if(!j) return; window.open(`https://wa.me/${(j.phone||'').replace(/[^\d]/g,'')}?text=${encodeURIComponent(`*${db.settings.name}*\nRepair Update ${j.jobNo} (${j.dev})\nStatus: *${j.status}*\nCharge: ${fmt(j.price)}\n${db.settings.address}`)}`,'_blank','noopener'); }
-function printJob(id){ const j=db.jobs.find(x=>x.id===id); if(!j) return; openM('Job Slip — '+j.jobNo,`<div id="printArea" class="inv t80"><div style="text-align:center;"><img src="${brandLogo()}" style="width:36px;height:36px;border-radius:6px;"><br><strong>${esc(db.settings.name)}</strong><br>JOB SLIP: ${esc(j.jobNo)}</div><hr style="margin:6px 0;border:none;border-top:1px dashed #000;">Date: ${esc(j.date)}<br>Cust: ${esc(j.cust)}<br>Tel: ${esc(j.phone||'-')}<br>Device: ${esc(j.dev)}<br>IMEI: ${esc(j.imei||'-')}<br>Problem: ${esc(j.prob)}<br>Status: ${esc(j.status)}<br><strong>Est Charge: ${fmt(j.price)}</strong><br><div style="font-size:10px;text-align:center;margin-top:6px;">${esc(db.settings.phone)} • ${esc(db.settings.address)}</div></div>`,`<button class="btn btn-o btn-sm" onclick="rawBtPrint(buildJobPrintText('${j.id}'))">BT Thermal</button><button class="btn btn-o btn-sm" onclick="sharePrint('${j.jobNo}',buildJobPrintText('${j.id}'))">Share/PDF</button><button class="btn btn-ok btn-sm" onclick="waJob('${j.id}')">WhatsApp</button><button class="btn btn-p" onclick="window.print()">Print</button>`); }
+function setJobSt(id,st){ const j=db.jobs.find(x=>x.id===id); if(j){ j.status=st; j._upd=Date.now(); saveDb(`${j.jobNo} → ${st}`); toast(`${j.jobNo} → ${st}`); renderDash(); if(j.phone) waService(id); } }
+function waJob(id){ waService(id); }
+function printJob(id){ const j=db.jobs.find(x=>x.id===id); if(!j) return; openM('Job Slip — '+j.jobNo,`<div id="printArea" class="inv t80"><div style="text-align:center;"><img src="${brandLogo()}" style="width:36px;height:36px;border-radius:6px;"><br><strong>${esc(db.settings.name)}</strong><br>SERVICE SLIP: ${esc(j.jobNo)}</div><hr style="margin:6px 0;border:none;border-top:1px dashed #000;">Date: ${esc(j.date)}<br>Cust: ${esc(j.cust)}<br>Tel: ${esc(j.phone||'-')}<br>Device: ${esc(j.dev)}<br>IMEI: ${esc(j.imei||'-')}<br>Problem: ${esc(j.prob)}<br>Status: ${esc(j.status)}<br><strong>Est Charge: ${fmt(j.price)}</strong><br><div style="font-size:10px;text-align:center;margin-top:6px;">${esc(db.settings.phone)} • ${esc(db.settings.address)}</div></div>`,`<button class="btn btn-o btn-sm" onclick="rawBtPrint(buildJobPrintText('${j.id}'))">BT Thermal</button><button class="btn btn-o btn-sm" onclick="sharePrint('${j.jobNo}',buildJobPrintText('${j.id}'))">Share/PDF</button><button class="btn btn-ok btn-sm" onclick="waJob('${j.id}')">WhatsApp</button><button class="btn btn-p" onclick="window.print()">Print</button>`); }
 function billJob(id){
   const j=db.jobs.find(x=>x.id===id); if(!j) return;
   posLines=[{prodId:'',name:`Service: ${j.dev} (${j.jobNo})`,imei:j.imei||'',warranty:'1 Month',hs:'998719',qty:1,cost:jobCost(j),price:j.price,disc:0,vat:'5'}];
@@ -1842,7 +1858,7 @@ function buildJobPrintText(id){
     db.settings.address,
     'Tel: ' + (db.settings.phone||''),
     line,
-    'SERVICE JOB SLIP: ' + j.jobNo,
+    'SERVICE SERVICE SLIP: ' + j.jobNo,
     'Date: ' + j.date,
     'Customer: ' + j.cust,
     'Phone: ' + (j.phone||'-'),
