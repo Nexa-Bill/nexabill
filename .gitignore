@@ -1,0 +1,13 @@
+node_modules/
+android/
+dist/
+build/
+dist_installer/
+__pycache__/
+*.spec
+NovastarData/
+*.jks
+*.keystore
+key.properties
+keystore/
+tools/.secret

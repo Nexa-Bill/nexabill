@@ -55,3 +55,9 @@ Sign in with the **same email or mobile number + password on every phone/PC** an
 - Data of all customers sits in *your* Firebase project, isolated by the rules above. Tell customers; or let a company use its own Firebase project (Settings → Sync).
 - Local team PINs/roles still work inside the account and sync with it.
 - Support: WhatsApp +91 94000 16333 (header Help button). Change in `VENDOR` / header markup if needed.
+
+## Service module & WhatsApp updates (v1.2)
+- "Job" is now **Service** (menu, bottom bar, dashboard). New services are numbered `SRV-n` (old `JOB-n` records keep working, incl. billing check).
+- When a service is created with the customer's WhatsApp number — or its status changes — a **WhatsApp update** window opens with a ready message (Received / Diagnosing / Waiting parts / Ready / Delivered). *Open WhatsApp* launches the WhatsApp app on phones and WhatsApp Web / desktop on a PC. Local numbers get the country code automatically (UAE 971, KSA 966, India 91).
+- **About & Updates** is in the ☰ menu (mobile and PC): version, license, account, *Check for updates*.
+- Firebase URL is built in (`FB_FALLBACK` in `www/index.html`); add secret `FIREBASE_API_KEY` (and optionally `FIREBASE_DB_URL`) so customers never type either.
